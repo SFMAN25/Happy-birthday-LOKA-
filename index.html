@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ عيد ميلاد سعيد يا لوكا ✨</title>
+    <!-- خطوط عربية فخمة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- مكتبة الكونفيتي للاحتفال -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #070510;
+            --primary-pink: #ff2a85;
+            --secondary-gold: #ffd700;
+            --accent-purple: #7928ca;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* خلفية الكون والنجوم */
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* شاشة القفل (الباسورد) */
+        #lock-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: radial-gradient(circle at center, #1a0b2e 0%, #070510 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .lock-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 40px 30px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(255, 42, 133, 0.2), inset 0 0 20px rgba(255, 215, 0, 0.05);
+            animation: floatCard 4s ease-in-out infinite;
+        }
+
+        @keyframes floatCard {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .lock-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 15px var(--primary-pink));
+        }
+
+        .lock-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(45deg, #fff, var(--secondary-gold), var(--primary-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .lock-subtitle {
+            font-size: 0.95rem;
+            color: #cbd5e1;
+            margin-bottom: 25px;
+        }
+
+        .pass-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 16px;
+            border: 2px solid rgba(255, 215, 0, 0.4);
+            background: rgba(0, 0, 0, 0.4);
+            color: var(--secondary-gold);
+            font-size: 1.4rem;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            outline: none;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.15);
+            transition: 0.3s;
+        }
+
+        .pass-input:focus {
+            border-color: var(--primary-pink);
+            box-shadow: 0 0 25px rgba(255, 42, 133, 0.4);
+        }
+
+        .unlock-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--primary-pink), var(--accent-purple));
+            color: white;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 42, 133, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .unlock-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 15px 35px rgba(255, 42, 133, 0.6);
+        }
+
+        .unlock-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* المحتوى الرئيسي */
+        #main-content {
+            display: none;
+            position: relative;
+            z-index: 10;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px 20px 80px;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        /* زر التحكم في الصوت */
+        .audio-control {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 50;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            color: #fff;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: 0.3s;
+        }
+
+        .audio-control:hover {
+            background: rgba(255, 42, 133, 0.3);
+            transform: scale(1.1);
+        }
+
+        /* كانفاس اسم LOKA بالنجوم */
+        .constellation-wrapper {
+            width: 100%;
+            height: 220px;
+            position: relative;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #nameCanvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* قسم البروفايل والصورة */
+        .hero-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .photo-frame {
+            width: 210px;
+            height: 210px;
+            margin: 0 auto 20px;
+            position: relative;
+            border-radius: 50%;
+            padding: 6px;
+            background: linear-gradient(45deg, var(--secondary-gold), var(--primary-pink), var(--accent-purple));
+            box-shadow: 0 0 35px rgba(255, 42, 133, 0.5);
+            animation: pulseGlow 3s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 25px rgba(255, 42, 133, 0.4), 0 0 10px rgba(255, 215, 0, 0.3); }
+            100% { box-shadow: 0 0 45px rgba(255, 42, 133, 0.8), 0 0 25px rgba(255, 215, 0, 0.6); }
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid var(--bg-dark);
+        }
+
+        .crown-badge {
+            position: absolute;
+            top: -18px;
+            right: 15px;
+            font-size: 2.2rem;
+            transform: rotate(15deg);
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+        }
+
+        .hero-name {
+            font-size: 2.4rem;
+            font-weight: 900;
+            margin-bottom: 5px;
+            background: linear-gradient(to right, #fff, #ffb3d9, var(--secondary-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-tagline {
+            font-size: 1.15rem;
+            color: #f8fafc;
+            background: rgba(255, 42, 133, 0.15);
+            border: 1px solid rgba(255, 42, 133, 0.3);
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 50px;
+            margin-top: 8px;
+        }
+
+        /* الكروت الزجاجية */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 28px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 42, 133, 0.35);
+        }
+
+        .section-title {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--secondary-gold);
+            margin-bottom: 20px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* العداد الرقمي (Countdown / Live Age) */
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .time-box {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            border-radius: 18px;
+            padding: 15px 8px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .time-box::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-pink), var(--secondary-gold));
+        }
+
+        .time-num {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #fff;
+            display: block;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 15px rgba(255, 42, 133, 0.7);
+        }
+
+        .time-label {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .status-banner {
+            text-align: center;
+            font-size: 1.05rem;
+            color: #ffd700;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        /* مقارنه العمر (24 سنة vs 4 سنين لبنوتي) */
+        .age-duality {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .age-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 22px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .age-card.special {
+            background: linear-gradient(145deg, rgba(255, 42, 133, 0.15), rgba(121, 40, 202, 0.15));
+            border: 1px solid rgba(255, 42, 133, 0.4);
+        }
+
+        .age-big-num {
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 8px;
+        }
+
+        .age-card:first-child .age-big-num {
+            color: #e2e8f0;
+        }
+
+        .age-card.special .age-big-num {
+            background: linear-gradient(45deg, var(--secondary-gold), var(--primary-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* تفاصيل شخصيتها (Bento Grid) */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .bento-item {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 18px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            transition: 0.3s;
+        }
+
+        .bento-item:hover {
+            background: rgba(255, 42, 133, 0.1);
+            border-color: rgba(255, 42, 133, 0.3);
+        }
+
+        .bento-icon {
+            font-size: 2rem;
+            background: rgba(255, 255, 255, 0.06);
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .bento-info h4 {
+            font-size: 1.05rem;
+            color: var(--secondary-gold);
+            margin-bottom: 4px;
+        }
+
+        .bento-info p {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        /* الرسالة الرومانسية */
+        .love-letter {
+            font-family: 'Amiri', serif;
+            font-size: 1.45rem;
+            line-height: 2;
+            color: #fff;
+            text-align: center;
+            padding: 10px 15px;
+            position: relative;
+        }
+
+        .love-letter span.highlight {
+            color: var(--primary-pink);
+            font-weight: 700;
+        }
+
+        .love-letter span.gold {
+            color: var(--secondary-gold);
+            font-weight: 700;
+        }
+
+        /* الألعاب التفاعلية والهدايا */
+        .interactive-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            padding: 14px 24px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            background: rgba(255, 215, 0, 0.1);
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+
+        .action-btn:hover {
+            background: linear-gradient(135deg, var(--primary-pink), var(--accent-purple));
+            border-color: transparent;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 42, 133, 0.4);
+        }
+
+        /* نافذة التذكرة / الهدية (Modal) */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-box {
+            background: linear-gradient(145deg, #1a0b2e, #0f071c);
+            border: 2px solid var(--secondary-gold);
+            border-radius: 26px;
+            padding: 35px 25px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.3);
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.7); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .close-modal {
+            margin-top: 20px;
+            padding: 10px 30px;
+            border-radius: 12px;
+            border: none;
+            background: var(--primary-pink);
+            color: white;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* مشغل الميديا المخفي */
+        #bg-media {
+            display: none;
+        }
+
+        /* تجاوب الشاشات الصغيرة */
+        @media (max-width: 600px) {
+            .countdown-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .age-duality {
+                grid-template-columns: 1fr;
+            }
+            .hero-name {
+                font-size: 1.9rem;
+            }
+            .love-letter {
+                font-size: 1.25rem;
+            }
+            .constellation-wrapper {
+                height: 160px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- خلفية النجوم المتحركة -->
+    <canvas id="starfield"></canvas>
+
+    <!-- عنصر الصوت / الفيديو للأغنية -->
+    <video id="bg-media" playsinline loop preload="auto">
+        <source src="https://files.catbox.moe/s0fngr.mp4" type="video/mp4">
+    </video>
+
+    <!-- شاشة القفل بالباسورد التلقائي -->
+    <div id="lock-screen">
+        <div class="lock-card">
+            <div class="lock-icon">👑💖</div>
+            <h1 class="lock-title">عالم لوكا السري</h1>
+            <p class="lock-subtitle">الباسورد مكتوب مخصوص عشانك يا بنوتي.. دوسي افتحي المفاجأة</p>
+            <input type="text" id="password-field" class="pass-input" value="✨LOKA✨" readonly>
+            <button class="unlock-btn" onclick="unlockSurprise()">افتحي هديتك يا روح قلبي ✨</button>
+        </div>
+    </div>
+
+    <!-- زر التحكم في الصوت -->
+    <button class="audio-control" id="mute-btn" onclick="toggleAudio()" title="تشغيل/إيقاف الصوت" style="display: none;">🔊</button>
+
+    <!-- المحتوى الرئيسي -->
+    <div id="main-content">
+        
+        <!-- اسم LOKA مرسوم بالنجوم المتلألئة -->
+        <div class="constellation-wrapper">
+            <canvas id="nameCanvas"></canvas>
+        </div>
+
+        <!-- صورة آلاء (لوكا) والعنوان -->
+        <div class="hero-section">
+            <div class="photo-frame">
+                <div class="crown-badge">👑</div>
+                <img src="https://files.catbox.moe/78cfrz.jpg" alt="آلاء - لوكا" onerror="this.src='https://via.placeholder.com/250/ff2a85/ffffff?text=LOKA'">
+            </div>
+            <h1 class="hero-name">آلاء (لوكا قلبي) ✨</h1>
+            <div class="hero-tagline">مواليد 5 / 12 / 2002 • ملكة برج القوس ♐</div>
+        </div>
+
+        <!-- قسم العداد الرقمي -->
+        <div class="glass-card">
+            <h2 class="section-title">⏳ العد التنازلي للحظة ميلاد أجمل بنوتة</h2>
+            <div class="countdown-grid" id="countdown-container">
+                <div class="time-box">
+                    <span class="time-num" id="days">00</span>
+                    <span class="time-label">يوم</span>
+                </div>
+                <div class="time-box">
+                    <span class="time-num" id="hours">00</span>
+                    <span class="time-label">ساعة</span>
+                </div>
+                <div class="time-box">
+                    <span class="time-num" id="minutes">00</span>
+                    <span class="time-label">دقيقة</span>
+                </div>
+                <div class="time-box">
+                    <span class="time-num" id="seconds">00</span>
+                    <span class="time-label">ثانية</span>
+                </div>
+            </div>
+            <div class="status-banner" id="countdown-status">
+                كل ثانية بتعدي بتقربنا من يوم 5 ديسمبر.. يوم ما الدنيا نورت بيكي! 🎂✨
+            </div>
+        </div>
+
+        <!-- قسم 24 سنة في البطاقة vs 4 سنين في قلبي -->
+        <div class="glass-card">
+            <h2 class="section-title">🎀 الحقيقة والواقع في عيوني</h2>
+            <div class="age-duality">
+                <div class="age-card">
+                    <div class="age-big-num">24</div>
+                    <h3 style="color: #fff; margin-bottom: 6px;">في البطاقة والورق 🪪</h3>
+                    <p style="font-size: 0.9rem; color: #cbd5e1;">كبرتي سنة وبقيتي أحلى وأرقى وأجمل بنت في الدنيا كلها.</p>
+                </div>
+                <div class="age-card special">
+                    <div class="age-big-num">4</div>
+                    <h3 style="color: var(--secondary-gold); margin-bottom: 6px;">في نظري وقلبي 🧸🍭</h3>
+                    <p style="font-size: 0.95rem; color: #fff;">هتفضلي طول عمرك <strong>بنتي الصغيرة</strong> اللي بدلعها وبخاف عليها من الهوا!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- تفاصيل بتحبيها (برج القوس، تويست، التصوير، الضحك) -->
+        <div class="glass-card">
+            <h2 class="section-title">🌟 حاجات بتخلي لوكا ملهاش زي</h2>
+            <div class="bento-grid">
+                <div class="bento-item">
+                    <div class="bento-icon">♐</div>
+                    <div class="bento-info">
+                        <h4>برج القوس الأصيل</h4>
+                        <p>روحك الحرة، طيبة قلبك، وجدعنتك اللي مفيش زيها في الدنيا.</p>
+                    </div>
+                </div>
+                <div class="bento-item">
+                    <div class="bento-icon">🥤</div>
+                    <div class="bento-info">
+                        <h4>عشاق التويست</h4>
+                        <p>أحلى كوباية أو كانز تويست في الدنيا عشان خاطر عيونك يا ست البنات.</p>
+                    </div>
+                </div>
+                <div class="bento-item">
+                    <div class="bento-icon">📸</div>
+                    <div class="bento-info">
+                        <h4>التصوير والخروجات</h4>
+                        <p>الكاميرا بتحبك لأن ضحكتك لوحدها بتحلي أي مكان وأي صورة.</p>
+                    </div>
+                </div>
+                <div class="bento-item">
+                    <div class="bento-icon">😂</div>
+                    <div class="bento-info">
+                        <h4>الضحك والهزار</h4>
+                        <p>لما بتضحكي الدنيا كلها بتضحكلي، يا رب ضحكتك متفارقش وشك أبداً.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- الرسالة الرومانسية -->
+        <div class="glass-card" style="border-color: rgba(255, 215, 0, 0.3);">
+            <h2 class="section-title">💌 رسالة من قلبي لبنتي وحبيبتي</h2>
+            <div class="love-letter">
+                "كل سنة وإنتي طيبة يا <span class="gold">آلاء</span>.. يا <span class="highlight">لوكا</span> قلبي وروحي.<br>
+                النهاردة مش بس عيد ميلادك الـ 24، النهاردة عيد ميلاد <span class="gold">بنتي الصغيرة</span> اللي عندها 4 سنين في قلبي، اللي وجودها في حياتي هو أحلى نعمة ربنا رزقني بيها.<br>
+                بحب ضحكتك، وهزارك، وخروجاتنا، وتصويرك، وحتى حبك للتويست!<br>
+                اوعدك إني هفضل دايماً ضهرك وسندك، وأدلعك أكتر ما إنتي متخيلة، وأخلي كل أيامك أعياد وفرحة.<br>
+                <span class="highlight">بحبك يا أحلى حاجة حصلتلي في عمري كله ❤️✨</span>"
+            </div>
+
+            <!-- أزرار تفاعلية ومفاجآت -->
+            <div class="interactive-actions">
+                <button class="action-btn" onclick="openGift('twist')">🥤 تذكرة خروجة وتويست</button>
+                <button class="action-btn" onclick="openGift('photo')">📸 جلسة تصوير خاصة</button>
+                <button class="action-btn" onclick="triggerCelebration()">🎆 احتفلي تاني!</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- نافذة المفاجآت (Modal) -->
+    <div class="modal-overlay" id="gift-modal" onclick="closeModal(event)">
+        <div class="modal-box">
+            <div id="modal-icon" style="font-size: 3.5rem; margin-bottom: 10px;">🎟️</div>
+            <h3 id="modal-title" style="color: var(--secondary-gold); font-size: 1.5rem; margin-bottom: 10px;"></h3>
+            <p id="modal-desc" style="color: #fff; font-size: 1.05rem; line-height: 1.7;"></p>
+            <button class="close-modal" onclick="document.getElementById('gift-modal').style.display='none'">حاضر يا بابي ❤️</button>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================
+           1. نظام المؤثرات الصوتية الذكية (Web Audio API)
+           ========================================= */
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSparkleSound() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51]; // C5, E5, G5, C6, E6
+            notes.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.08);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime + idx * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.08 + 0.6);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + idx * 0.08);
+                osc.stop(audioCtx.currentTime + idx * 0.08 + 0.6);
+            });
+        }
+
+        function playTickSound() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.05);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.05);
+        }
+
+        /* =========================================
+           2. خلفية النجوم والشهب (Starfield Canvas)
+           ========================================= */
+        const starCanvas = document.getElementById('starfield');
+        const sCtx = starCanvas.getContext('2d');
+        let stars = [];
+
+        function resizeStarCanvas() {
+            starCanvas.width = window.innerWidth;
+            starCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeStarCanvas);
+        resizeStarCanvas();
+
+        for (let i = 0; i < 160; i++) {
+            stars.push({
+                x: Math.random() * starCanvas.width,
+                y: Math.random() * starCanvas.height,
+                r: Math.random() * 1.8 + 0.3,
+                alpha: Math.random(),
+                speed: Math.random() * 0.02 + 0.005
+            });
+        }
+
+        function animateStars() {
+            sCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+            stars.forEach(st => {
+                st.alpha += st.speed;
+                if (st.alpha > 1 || st.alpha < 0.1) st.speed = -st.speed;
+                sCtx.beginPath();
+                sCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+                sCtx.fillStyle = `rgba(255, 255, 255, ${st.alpha})`;
+                sCtx.fill();
+            });
+            requestAnimationFrame(animateStars);
+        }
+        animateStars();
+
+        /* =========================================
+           3. رسم اسم LOKA بالنجوم المتلألئة (Constellation)
+           ========================================= */
+        function initNameConstellation() {
+            const canvas = document.getElementById('nameCanvas');
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+
+            // رسم النص في كانفاس مؤقت لاستخراج إحداثيات النقاط
+            const offCanvas = document.createElement('canvas');
+            offCanvas.width = w;
+            offCanvas.height = h;
+            const offCtx = offCanvas.getContext('2d');
+            const fontSize = Math.min(w * 0.24, 130);
+            offCtx.font = `900 ${fontSize}px 'Cairo', sans-serif`;
+            offCtx.fillStyle = '#ffffff';
+            offCtx.textAlign = 'center';
+            offCtx.textBaseline = 'middle';
+            offCtx.fillText('LOKA', w / 2, h / 2);
+
+            const imgData = offCtx.getImageData(0, 0, w, h).data;
+            const starPoints = [];
+            const gap = w < 500 ? 5 : 6;
+
+            for (let y = 0; y < h; y += gap) {
+                for (let x = 0; x < w; x += gap) {
+                    const alpha = imgData[(y * w + x) * 4 + 3];
+                    if (alpha > 128) {
+                        starPoints.push({
+                            targetX: x,
+                            targetY: y,
+                            x: Math.random() * w,
+                            y: Math.random() * h,
+                            size: Math.random() * 2.2 + 1,
+                            color: Math.random() > 0.35 ? '#ffd700' : '#ff2a85',
+                            phase: Math.random() * Math.PI * 2
+                        });
+                    }
+                }
+            }
+
+            function renderNameStars() {
+                ctx.clearRect(0, 0, w, h);
+                const time = Date.now() * 0.004;
+
+                starPoints.forEach(p => {
+                    // تحريك النجوم بنعومة لمكانها في الحرف
+                    p.x += (p.targetX - p.x) * 0.06;
+                    p.y += (p.targetY - p.y) * 0.06;
+
+                    const twinkle = 0.6 + 0.4 * Math.sin(time + p.phase);
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * twinkle, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = p.color;
+                    ctx.fill();
+                });
+
+                requestAnimationFrame(renderNameStars);
+            }
+            renderNameStars();
+        }
+
+        /* =========================================
+           4. فتح القفل وتشغيل الأغنية والاحتفال
+           ========================================= */
+        const mediaEl = document.getElementById('bg-media');
+        let isUnlocked = false;
+        let songStarted = false;
+
+        function unlockSurprise() {
+            const pass = document.getElementById('password-field').value.trim();
+            if (pass === '✨LOKA✨' || pass.toUpperCase() === 'LOKA') {
+                isUnlocked = true;
+                playSparkleSound();
+
+                const lockScreen = document.getElementById('lock-screen');
+                lockScreen.style.opacity = '0';
+                lockScreen.style.transform = 'scale(1.1)';
+
+                setTimeout(() => {
+                    lockScreen.style.display = 'none';
+                    const main = document.getElementById('main-content');
+                    main.style.display = 'block';
+                    document.getElementById('mute-btn').style.display = 'flex';
+                    setTimeout(() => {
+                        main.style.opacity = '1';
+                        initNameConstellation();
+                        triggerCelebration();
+                        startCountdown();
+                    }, 50);
+                }, 700);
+            }
+        }
+
+        function playBirthdaySong() {
+            if (!songStarted) {
+                songStarted = true;
+                mediaEl.play().catch(e => console.log("Audio play waiting interaction:", e));
+            }
+        }
+
+        function toggleAudio() {
+            const btn = document.getElementById('mute-btn');
+            if (mediaEl.paused) {
+                mediaEl.play();
+                btn.textContent = '🔊';
+            } else {
+                mediaEl.pause();
+                btn.textContent = '🔇';
+            }
+        }
+
+        /* =========================================
+           5. العداد التنازلي لـ 5 ديسمبر 2026 وتشغيل الأغنية بعده
+           ========================================= */
+        function startCountdown() {
+            // 5 ديسمبر 2026 الساعة 00:00:00
+            const targetDate = new Date('2026-12-05T00:00:00').getTime();
+
+            function updateTimer() {
+                const now = new Date().getTime();
+                const distance = targetDate - now;
+
+                if (distance <= 0) {
+                    // انتهى العد التنازلي -> تشتغل الأغنية فوراً ويبدأ الاحتفال!
+                    document.getElementById('days').textContent = '00';
+                    document.getElementById('hours').textContent = '00';
+                    document.getElementById('minutes').textContent = '00';
+                    document.getElementById('seconds').textContent = '00';
+                    document.getElementById('countdown-status').innerHTML = '🎉 النهاردة عيد ميلاد بنتي وحبيبتي لوكا! كل سنة وإنتي منورة دنيتي 🎉';
+                    playBirthdaySong();
+                } else {
+                    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                    document.getElementById('days').textContent = String(days).padStart(2, '0');
+                    document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+                    document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+                    document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+
+                    if (isUnlocked) playTickSound();
+                }
+            }
+
+            updateTimer();
+            setInterval(updateTimer, 1000);
+        }
+
+        /* =========================================
+           6. الكونفيتي والنوافذ التفاعلية
+           ========================================= */
+        function triggerCelebration() {
+            playSparkleSound();
+            confetti({
+                particleCount: 90,
+                spread: 80,
+                origin: { y: 0.6 },
+                colors: ['#ff2a85', '#ffd700', '#7928ca', '#ffffff']
+            });
+        }
+
+        function openGift(type) {
+            playSparkleSound();
+            const modal = document.getElementById('gift-modal');
+            const icon = document.getElementById('modal-icon');
+            const title = document.getElementById('modal-title');
+            const desc = document.getElementById('modal-desc');
+
+            if (type === 'twist') {
+                icon.textContent = '🥤✨';
+                title.textContent = 'قسيمة خروجة وتويست مفتوحة!';
+                desc.textContent = 'تستحق حاملة هذه التذكرة (لوكا هانم) خروجة رايقة في المكان اللي تختاره، مع أحلى تويست ساقع، وضحك من القلب بدون أي قيود!';
+            } else if (type === 'photo') {
+                icon.textContent = '📸👑';
+                title.textContent = 'تصريح فوتوسيشن ملكي!';
+                desc.textContent = 'بما إن الكاميرا بتعشقك، القسيمة دي بتضمنلك صور وفيديوهات ملهاش حل في عيد ميلادك الـ 24 (الـ 4 في قلبي) عشان نوثق أجمل ضحكة!';
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeModal(e) {
+            if (e.target.id === 'gift-modal') {
+                document.getElementById('gift-modal').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
